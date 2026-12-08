@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Вкусно — и точка | Калькулятор</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --brand-green: #267038;
+            --brand-orange: #e35d18;
+            --bg: var(--tg-theme-bg-color, #ffffff);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            --text: var(--tg-theme-text-color, #1c1c1e);
+            --hint: var(--tg-theme-hint-color, #8e8e93);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 12px 12px 80px 12px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .header h2 { margin: 0; font-size: 20px; }
+        .badge {
+            background: var(--brand-green);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(128,128,128,0.2);
+            background: var(--secondary-bg);
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            white-space: nowrap;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: var(--secondary-bg);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+        .tab.active {
+            background: var(--brand-green);
+            color: #ffffff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .card {
+            background: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .emoji { font-size: 42px; margin: 6px 0; }
+        .name { font-size: 14px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
+        .price { font-size: 15px; font-weight: 700; color: var(--brand-orange); margin-bottom: 10px; }
+        .btn-add {
+            width: 100%;
+            padding: 8px;
+            border-radius: 10px;
+            border: none;
+            background: var(--brand-green);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .counter button {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: none;
+            background: var(--brand-green);
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .counter span { font-weight: 700; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Вкусно — и точка</h2>
+        <span class="badge" id="total-badge">0 ₽</span>
+    </div>
+
+    <input type="text" class="search-box" id="search" placeholder="🔍 Найти бургер, картофель, напиток...">
+
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="menu">Загрузка меню...</div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.MainButton.setParams({ color: '#267038', text_color: '#ffffff' });
+
+        let menu = [];
+        let cart = {};
+        let currentCategory = 'Все';
+        let searchQuery = '';
+
+        fetch('./menu.json')
+            .then(r => r.json())
+            .then(data => {
+                menu = data;
+                renderTabs();
+                renderMenu();
+            })
+            .catch(() => {
+                document.getElementById('menu').innerText = 'Не удалось загрузить menu.json';
+            });
+
+        document.getElementById('search').addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase().trim();
+            renderMenu();
+        });
+
+        function renderTabs() {
+            const categories = ['Все', ...new Set(menu.map(i => i.category))];
+            const tabsEl = document.getElementById('tabs');
+            tabsEl.innerHTML = '';
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'tab' + (cat === currentCategory ? ' active' : '');
+                btn.innerText = cat;
+                btn.onclick = () => {
+                    currentCategory = cat;
+                    renderTabs();
+                    renderMenu();
+                };
+                tabsEl.appendChild(btn);
+            });
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu');
+            container.innerHTML = '';
+
+            const filtered = menu.filter(item => {
+                const matchCat = currentCategory === 'Все' || item.category === currentCategory;
+                const matchSearch = item.name.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="grid-column: span 2; text-align: center; color: var(--hint);">Ничего не найдено</p>';
+                return;
+            }
+
+            filtered.forEach(item => {
+                const qty = cart[item.id] || 0;
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div>
+                        <div class="emoji">${item.emoji || '🍔'}</div>
+                        <div class="name">${item.name}</div>
+                        <div class="price">${item.price} ₽</div>
+                    </div>
+                    <div>
+                        ${qty === 0
+                            ? `<button class="btn-add" onclick="updateCart(${item.id}, 1)">+ Добавить</button>`
+                            : `<div class="counter">
+                                 <button onclick="updateCart(${item.id}, -1)">−</button>
+                                 <span>${qty}</span>
+                                 <button onclick="updateCart(${item.id}, 1)">+</button>
+                               </div>`
+                        }
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateCart(id, delta) {
+            cart[id] = (cart[id] || 0) + delta;
+            if (cart[id] <= 0) delete cart[id];
+            renderMenu();
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let total = 0;
+            let count = 0;
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = menu.find(i => i.id == id);
+                if (item) {
+                    total += item.price * qty;
+                    count += qty;
+                }
+            }
+
+            document.getElementById('total-badge').innerText = `${total} ₽`;
+
+            if (total > 0) {
+                tg.MainButton.setText(`Рассчитать заказ (${count} шт.) — ${total} ₽`);
+                tg.MainButton.show();
+            } else {
+                tg.MainButton.hide();
+            }
+        }
+
+        tg.MainButton.onClick(() => {
+            const items = [];
+            let total = 0;
+            for (const [id, qty] of Object.entries(cart)) {
+                const item = menu.find(i => i.id == id);
+                if (item) {
+                    const sum = item.price * qty;
+                    total += sum;
+                    items.push({ name: item.name, qty, sum });
+                }
+            }
+            tg.sendData(JSON.stringify({ items, total }));
+        });
+    </script>
+</body>
+</html>
