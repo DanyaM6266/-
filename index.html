@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Вкусно — и точка | Заказ</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://telegram.org"></script>
     <style>
         :root {
             --brand-green: #267038;
@@ -121,7 +121,6 @@
         }
         .counter span { font-weight: 700; font-size: 15px; }
 
-        /* Нижняя панель с кнопкой Заказать */
         .bottom-bar {
             position: fixed;
             bottom: 0; left: 0; right: 0;
@@ -143,7 +142,6 @@
             cursor: pointer;
         }
 
-        /* Модальное окно оформления заказа и оплаты */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -252,12 +250,10 @@
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="menu"></div>
 
-    <!-- Кнопка Заказать внизу экрана -->
     <div class="bottom-bar" id="bottom-bar">
         <button id="order-btn" onclick="openCheckout()">Заказать</button>
     </div>
 
-    <!-- Всплывающее окно с чеком и двумя кнопками оплаты -->
     <div class="modal-overlay" id="checkout-modal" onclick="closeCheckout(event)">
         <div class="modal" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -291,6 +287,8 @@
         }
 
         const menu = [
+            { id: 100, category: "Комбо", name: "Комбо от Надежды Сергеевны (Чикенбургер, Кола, Рожок, Наггетсы 6 шт., Картошка фри)", price: 550, emoji: "🍱" },
+
             { id: 1, category: "Бургеры и роллы", name: "Биг Хит", price: 195, emoji: "🍔" },
             { id: 2, category: "Бургеры и роллы", name: "Двойной Биг Хит", price: 265, emoji: "🍔" },
             { id: 3, category: "Бургеры и роллы", name: "Гранд", price: 205, emoji: "🍔" },
