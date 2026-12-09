@@ -1,299 +1,126 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Вкусно — и точка | Заказ</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            --brand-green: #267038;
-            --brand-orange: #e35d18;
-            --bg: var(--tg-theme-bg-color, #ffffff);
-            --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
-            --text: var(--tg-theme-text-color, #1c1c1e);
-            --hint: var(--tg-theme-hint-color, #8e8e93);
-        }
-        * { box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 12px 12px 95px 12px;
-        }
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-        .header h2 { margin: 0; font-size: 20px; }
-        .badge {
-            background: var(--brand-green);
-            color: #fff;
-            padding: 5px 12px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-        .search-box {
-            width: 100%;
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(128,128,128,0.25);
-            background: var(--secondary-bg);
-            color: var(--text);
-            font-size: 15px;
-            margin-bottom: 10px;
-            outline: none;
-        }
-        .tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
-            scrollbar-width: none;
-        }
-        .tabs::-webkit-scrollbar { display: none; }
-        .tab {
-            white-space: nowrap;
-            padding: 7px 14px;
-            border-radius: 20px;
-            background: var(--secondary-bg);
-            color: var(--text);
-            font-size: 13px;
-            font-weight: 500;
-            border: none;
-            cursor: pointer;
-        }
-        .tab.active {
-            background: var(--brand-green);
-            color: #ffffff;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .card {
-            background: var(--secondary-bg);
-            border-radius: 14px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-align: center;
-        }
-        .emoji { font-size: 40px; margin: 4px 0; }
-        .name { font-size: 14px; font-weight: 600; line-height: 1.25; margin-bottom: 6px; }
-        .price { font-size: 15px; font-weight: 700; color: var(--brand-orange); margin-bottom: 10px; }
-        .btn-add {
-            width: 100%;
-            padding: 8px;
-            border-radius: 10px;
-            border: none;
-            background: var(--brand-green);
-            color: #fff;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .counter {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--bg);
-            border-radius: 10px;
-            padding: 4px;
-        }
-        .counter button {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: none;
-            background: var(--brand-green);
-            color: #fff;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .counter span { font-weight: 700; font-size: 15px; }
-
-        .bottom-bar {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            background: var(--bg);
-            padding: 12px;
-            border-top: 1px solid rgba(128,128,128,0.2);
-            display: none;
-            z-index: 10;
-        }
-        .bottom-bar button {
-            width: 100%;
-            padding: 14px;
-            border-radius: 12px;
-            border: none;
-            background: var(--brand-green);
-            color: #fff;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            display: none;
-            align-items: flex-end;
-            justify-content: center;
-            z-index: 100;
-        }
-        .modal-overlay.open { display: flex; }
-        .modal {
-            background: var(--bg);
-            color: var(--text);
-            width: 100%;
-            max-width: 500px;
-            border-radius: 20px 20px 0 0;
-            padding: 20px 16px 28px 16px;
-            max-height: 85vh;
-            overflow-y: auto;
-            animation: slideUp 0.25s ease-out;
-        }
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-        .modal-header h3 { margin: 0; font-size: 18px; }
-        .close-btn {
-            background: var(--secondary-bg);
-            border: none;
-            color: var(--text);
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            font-size: 18px;
-            cursor: pointer;
-        }
-        .receipt-list {
-            background: var(--secondary-bg);
-            border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 14px;
-        }
-        .receipt-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
-            font-size: 14px;
-            border-bottom: 1px solid rgba(128,128,128,0.15);
-        }
-        .receipt-item:last-child { border-bottom: none; }
-        .receipt-total {
-            display: flex;
-            justify-content: space-between;
-            font-size: 18px;
-            font-weight: 800;
-            margin-bottom: 16px;
-            padding: 0 4px;
-        }
-        .pay-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .pay-btn {
-            display: block;
-            width: 100%;
-            padding: 14px;
-            border-radius: 12px;
-            text-align: center;
-            text-decoration: none;
-            font-size: 15px;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-        }
-        .pay-app {
-            background: var(--brand-green);
-            color: #ffffff;
-        }
-        .pay-site {
-            background: var(--brand-orange);
-            color: #ffffff;
-        }
-        .copy-btn {
-            background: var(--secondary-bg);
-            color: var(--text);
-            font-weight: 600;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Вкусно — и точка</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:var(--tg-theme-bg-color,#1c1c1e);color:var(--tg-theme-text-color,#fff);margin:0;padding:12px 12px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge{background:#267038;color:#fff;padding:5px 12px;border-radius:12px;font-weight:700}
+input{width:100%;padding:10px;border-radius:10px;border:none;background:var(--tg-theme-secondary-bg-color,#2c2c2e);color:inherit;margin-bottom:10px;font-size:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.tab{white-space:nowrap;padding:7px 14px;border-radius:20px;border:none;background:var(--tg-theme-secondary-bg-color,#2c2c2e);color:inherit;font-size:13px}
+.tab.active{background:#267038;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--tg-theme-secondary-bg-color,#2c2c2e);border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.emoji{font-size:38px;margin:4px 0}
+.name{font-size:13px;font-weight:600;margin-bottom:6px}
+.price{color:#e35d18;font-weight:700;margin-bottom:8px}
+.btn{width:100%;padding:8px;border:none;border-radius:10px;background:#267038;color:#fff;font-weight:600}
+.cnt{display:flex;justify-content:space-between;align-items:center;background:var(--tg-theme-bg-color,#1c1c1e);border-radius:10px;padding:4px}
+.cnt button{width:30px;height:30px;border:none;border-radius:8px;background:#267038;color:#fff;font-size:18px}
+.bar{position:fixed;bottom:0;left:0;right:0;padding:12px;background:var(--tg-theme-bg-color,#1c1c1e);display:none}
+.bar button{width:100%;padding:14px;border:none;border-radius:12px;background:#267038;color:#fff;font-size:16px;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:99}
+.modal.open{display:flex}
+.sheet{background:var(--tg-theme-bg-color,#1c1c1e);width:100%;border-radius:20px 20px 0 0;padding:18px}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid rgba(128,128,128,.2)}
+.pbtn{width:100%;padding:13px;border:none;border-radius:12px;color:#fff;font-weight:700;font-size:15px;margin-top:8px}
+</style>
 </head>
 <body>
+<div class="top"><h2 style="margin:0;font-size:19px">Вкусно — и точка</h2><span class="badge" id="tot">0 ₽</span></div>
+<input id="q" placeholder="🔍 Поиск по меню...">
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+<div class="bar" id="bar"><button id="obtn" onclick="openModal()">Заказать</button></div>
 
-    <div class="header">
-        <h2>Вкусно — и точка</h2>
-        <span class="badge" id="total-badge">0 ₽</span>
-    </div>
+<div class="modal" id="mod" onclick="this.classList.remove('open')">
+<div class="sheet" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">🧾 Ваш заказ</h3><button onclick="document.getElementById('mod').classList.remove('open')" style="border:none;background:none;color:inherit;font-size:20px">✕</button></div>
+<div id="list" style="margin-bottom:12px"></div>
+<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin-bottom:10px"><span>Итого:</span><span id="mtot" style="color:#e35d18">0 ₽</span></div>
+<button class="pbtn" style="background:#267038" onclick="go('https://vkusnoitochka.ru')">📱 Оплатить в приложении</button>
+<button class="pbtn" style="background:#e35d18" onclick="go('https://vkusnoitochka.ru')">🌐 Оплатить на сайте</button>
+<button class="pbtn" id="cbtn" style="background:#3a3a3c" onclick="cp()">📋 Скопировать заказ</button>
+</div>
+</div>
 
-    <input type="text" class="search-box" id="search" placeholder="🔍 Найти бургер, картофель, напиток...">
-
-    <div class="tabs" id="tabs"></div>
-    <div class="grid" id="menu"></div>
-
-    <div class="bottom-bar" id="bottom-bar">
-        <button id="order-btn" onclick="openCheckout()">Заказать</button>
-    </div>
-
-    <div class="modal-overlay" id="checkout-modal" onclick="closeCheckout(event)">
-        <div class="modal" onclick="event.stopPropagation()">
-            <div class="modal-header">
-                <h3>🧾 Ваш заказ</h3>
-                <button class="close-btn" onclick="closeCheckout()">✕</button>
-            </div>
-            <div class="receipt-list" id="receipt-list"></div>
-            <div class="receipt-total">
-                <span>Итого к оплате:</span>
-                <span id="modal-total" style="color: var(--brand-orange);">0 ₽</span>
-            </div>
-            <div class="pay-buttons">
-                <button class="pay-btn pay-app" onclick="openExternal('https://vkusnoitochka.ru')">
-                    📱 Оплатить в приложении
-                </button>
-                <button class="pay-btn pay-site" onclick="openExternal('https://vkusnoitochka.ru')">
-                    🌐 Оплатить на сайте
-                </button>
-                <button class="pay-btn copy-btn" id="copy-btn" onclick="copyReceipt()">
-                    📋 Скопировать список заказа
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        const tg = window.Telegram ? window.Telegram.WebApp : null;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-        }
-
-        const menu = [
-            { id: 100, category: "Комбо", name: "Комбо от Надежды Сергеевны (Чикенбургер, Кола, Рожок, Наггетсы 6 шт., Картошка фри)", price: 550, emoji: "🍱" },
-
-            { id: 1, category: "Бургеры и роллы", name: "Биг Хит", price: 195, emoji: "🍔" },
-            { id: 2, category: "Бургеры и роллы", name: "Двойной Биг Хит", price: 265, emoji: "🍔" },
-            { id: 3, category: "Бургеры и роллы", name: "Гранд", price: 205, emoji: "🍔" },
-            { id: 4, category: "Бургеры и роллы", name: "Гранд Де Люкс", price: 235, emoji: "🍔" },
-            { id: 5, category: "Бургеры и роллы", name: "Биг Спешиал", price: 315, emoji: "🍔" },
-            { id: 6, category: "Бургеры и роллы", name: "Чизбургер", price: 85, emoji: "🧀" },
-            { id: 7, category: "Бургеры и роллы", name: "Двойной Чизбургер", price: 159, emoji: "🧀" },
-        
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();}
+const menu=[
+{id:100,c:"Комбо",n:"Комбо от Надежды Сергеевны (Чикенбургер, Кола, Рожок, Наггетсы 6 шт., Картошка фри)",p:550,e:"🍱"},
+{id:1,c:"Бургеры и роллы",n:"Биг Хит",p:195,e:"🍔"},
+{id:2,c:"Бургеры и роллы",n:"Двойной Биг Хит",p:265,e:"🍔"},
+{id:3,c:"Бургеры и роллы",n:"Гранд",p:205,e:"🍔"},
+{id:4,c:"Бургеры и роллы",n:"Гранд Де Люкс",p:235,e:"🍔"},
+{id:5,c:"Бургеры и роллы",n:"Биг Спешиал",p:315,e:"🍔"},
+{id:6,c:"Бургеры и роллы",n:"Чизбургер",p:85,e:"🧀"},
+{id:7,c:"Бургеры и роллы",n:"Двойной Чизбургер",p:159,e:"🧀"},
+{id:8,c:"Бургеры и роллы",n:"Гамбургер",p:72,e:"🍔"},
+{id:9,c:"Бургеры и роллы",n:"Чикен Премьер",p:185,e:"🍗"},
+{id:10,c:"Бургеры и роллы",n:"Чикенбургер",p:75,e:"🍗"},
+{id:11,c:"Бургеры и роллы",n:"Цезарь Ролл",p:215,e:"🌯"},
+{id:12,c:"Бургеры и роллы",n:"Шримп Ролл",p:259,e:"🍤"},
+{id:13,c:"Картофель и стартеры",n:"Картофель Фри (мал.)",p:75,e:"🍟"},
+{id:14,c:"Картофель и стартеры",n:"Картофель Фри (сред.)",p:99,e:"🍟"},
+{id:15,c:"Картофель и стартеры",n:"Картофель Фри (бол.)",p:125,e:"🍟"},
+{id:16,c:"Картофель и стартеры",n:"Картофель по-деревенски",p:115,e:"🥔"},
+{id:17,c:"Картофель и стартеры",n:"Наггетсы (6 шт.)",p:115,e:"🍗"},
+{id:18,c:"Картофель и стартеры",n:"Наггетсы (9 шт.)",p:155,e:"🍗"},
+{id:19,c:"Картофель и стартеры",n:"Стрипсы (3 шт.)",p:139,e:"🍗"},
+{id:20,c:"Картофель и стартеры",n:"Сырные треугольники",p:119,e:"🧀"},
+{id:21,c:"Напитки",n:"Добрый Кола (0.4 л)",p:119,e:"🥤"},
+{id:22,c:"Напитки",n:"Добрый Апельсин (0.4 л)",p:119,e:"🥤"},
+{id:23,c:"Напитки",n:"Капучино (0.3 л)",p:135,e:"☕"},
+{id:24,c:"Напитки",n:"Латте (0.3 л)",p:135,e:"☕"},
+{id:25,c:"Напитки",n:"Молочный коктейль",p:139,e:"🥛"},
+{id:26,c:"Десерты и соусы",n:"Пирожок Вишнёвый",p:79,e:"🥧"},
+{id:27,c:"Десерты и соусы",n:"Айс Де Люкс",p:149,e:"🍨"},
+{id:28,c:"Десерты и соусы",n:"Мороженое Рожок",p:59,e:"🍦"},
+{id:29,c:"Десерты и соусы",n:"Соус Сырный",p:49,e:"🥣"},
+{id:30,c:"Десерты и соусы",n:"Соус Кисло-сладкий",p:49,e:"🥣"}
+];
+let cart={},cat="Все",sq="";
+document.getElementById("q").oninput=e=>{sq=e.target.value.toLowerCase();draw();};
+function drawTabs(){
+const cats=["Все",...new Set(menu.map(i=>i.c))];
+document.getElementById("tabs").innerHTML=cats.map(x=>`<button class="tab ${x===cat?'active':''}" onclick="cat='${x}';drawTabs();draw()">${x}</button>`).join("");
+}
+function draw(){
+const f=menu.filter(i=>(cat==="Все"||i.c===cat)&&i.n.toLowerCase().includes(sq));
+document.getElementById("grid").innerHTML=f.map(i=>{
+const q=cart[i.id]||0;
+return `<div class="card"><div><div class="emoji">${i.e}</div><div class="name">${i.n}</div><div class="price">${i.p} ₽</div></div>${q?`<div class="cnt"><button onclick="add(${i.id},-1)">−</button><span>${q}</span><button onclick="add(${i.id},1)">+</button></div>`:`<button class="btn" onclick="add(${i.id},1)">+ Добавить</button>`}</div>`;
+}).join("");
+}
+function add(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];draw();upd();}
+function upd(){
+let t=0,c=0;
+for(const[id,q]of Object.entries(cart)){const i=menu.find(x=>x.id==id);if(i){t+=i.p*q;c+=q;}}
+document.getElementById("tot").innerText=t+" ₽";
+document.getElementById("bar").style.display=t?"block":"none";
+document.getElementById("obtn").innerText=`Заказать (${c} шт.) — ${t} ₽`;
+}
+function openModal(){
+let t=0,h="";
+for(const[id,q]of Object.entries(cart)){const i=menu.find(x=>x.id==id);if(i){t+=i.p*q;h+=`<div class="row"><span>${i.n} × ${q}</span><b>${i.p*q} ₽</b></div>`;}}
+document.getElementById("list").innerHTML=h;
+document.getElementById("mtot").innerText=t+" ₽";
+document.getElementById("mod").classList.add("open");
+}
+function go(u){tg&&tg.openLink?tg.openLink(u):window.open(u);}
+function cp(){
+let l=["🧾 Заказ Вкусно — и точка:"],t=0;
+for(const[id,q]of Object.entries(cart)){const i=menu.find(x=>x.id==id);if(i){t+=i.p*q;l.push(`• ${i.n} × ${q} = ${i.p*q} ₽`);}}
+l.push("Итого: "+t+" ₽");
+navigator.clipboard.writeText(l.join("\n"));
+document.getElementById("cbtn").innerText="✅ Скопировано!";
+}
+drawTabs();draw();
+</script>
+</body>
+</html>
